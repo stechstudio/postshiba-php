@@ -5,7 +5,8 @@ namespace PostShiba;
 class Mail
 {
     /**
-     * Format a mailbox as `Name <email>` when a name is present.
+     * Format a mailbox as `Name <email>` when a name is present. A name with a character that has a meaning in an
+     * address (RFC 5322 specials, like the comma in "Acme, Inc.") is quoted, or it would read as two addresses.
      */
     public static function address(string $email, string $name = ''): string
     {
@@ -13,6 +14,10 @@ class Mail
         $name = trim($name);
         if ($name === '') {
             return $email;
+        }
+
+        if (preg_match('/[()<>\[\]:;@\\\\,."]/', $name) === 1) {
+            $name = '"'.addcslashes($name, '"\\').'"';
         }
 
         return $name.' <'.$email.'>';

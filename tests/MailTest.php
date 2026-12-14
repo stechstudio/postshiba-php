@@ -95,6 +95,13 @@ final class MailTest extends TestCase
         $this->assertArrayNotHasKey('html', $payload);
     }
 
+    public function testAddressQuotesANameWithSpecialCharacters(): void
+    {
+        $this->assertSame('"ACME, Inc." <hello@mail.example.com>', Mail::address('hello@mail.example.com', 'ACME, Inc.'));
+        $this->assertSame('"Say \"hi\" \\\\ bye" <hello@mail.example.com>', Mail::address('hello@mail.example.com', 'Say "hi" \\ bye'));
+        $this->assertSame('Acme Signs & Print <hello@mail.example.com>', Mail::address('hello@mail.example.com', 'Acme Signs & Print'));
+    }
+
     public function testPayloadOmitsEmptyOptionalFields(): void
     {
         $payload = Mail::payload([
